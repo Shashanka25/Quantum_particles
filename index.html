@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Particles 3.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="loader">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <p>Initializing AI Models & Physics...</p>
+        </div>
+    </div>
+
+    <div id="ui-overlay">
+        <!-- Main Top Bar -->
+        <header class="top-bar">
+            <div class="brand">
+                <span class="badge">V2.0 ENGINE</span>
+                <h1>Quantum Particles</h1>
+            </div>
+            
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Tracking Active</span>
+            </div>
+        </header>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="control-panel">
+            <div class="panel-section">
+                <h3>Visual Theme</h3>
+                <div class="control-grid" id="theme-selector">
+                    <button class="theme-btn active" data-theme="cyberpunk">Cyberpunk</button>
+                    <button class="theme-btn" data-theme="bio">Bio-Lumi</button>
+                    <button class="theme-btn" data-theme="matrix">Matrix</button>
+                    <button class="theme-btn" data-theme="solar">Solar Flare</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Behavior Mode</h3>
+                <div class="select-wrapper">
+                    <select id="mode-selector">
+                        <option value="morph">Morph (Shape Sequence)</option>
+                        <option value="repel">Repel (Force Field)</option>
+                        <option value="vortex">Vortex (Swirl)</option>
+                        <option value="flock">Flock (Swarm)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-section" id="shape-options">
+                <h3>Manual Shape</h3>
+                <div class="select-wrapper">
+                    <select id="shape-selector">
+                        <option value="auto">Auto Cycle</option>
+                        <option value="heart">Heart</option>
+                        <option value="flower">Flower</option>
+                        <option value="saturn">Saturn</option>
+                        <option value="firework">Firework</option>
+                        <option value="dna">DNA Helix</option>
+                        <option value="torus">Torus Knot</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-section gesture-guide">
+                <h3>Gestures</h3>
+                <ul>
+                    <li><span class="gesture-icon">🖐️</span> Move hands or Mouse</li>
+                    <li><span class="gesture-icon">🤏</span> Pinch to scale</li>
+                    <li><span class="gesture-icon">✊</span> Fist or Click to scatter</li>
+                </ul>
+            </div>
+
+            <div class="panel-section utility-tools">
+                <h3>Utilities</h3>
+                <div class="control-grid">
+                    <button class="theme-btn util-btn" id="btn-snapshot">📸 Snapshot</button>
+                    <button class="theme-btn util-btn" id="btn-cinematic">🎥 Hide UI</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Dynamic Feedback Display -->
+        <div class="feedback-display">
+            <span class="feedback-label">Current State</span>
+            <span id="state-text">Initializing...</span>
+        </div>
+    </div>
+
+
+    <video id="video-input"></video>
+    <div id="container"></div>
+
+    <!-- Libraries via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    
+    <!-- Post-processing for Bloom -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

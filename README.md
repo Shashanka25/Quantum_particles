@@ -43,6 +43,8 @@ An interactive, hand-controlled 3D particle system built with Three.js and Media
 3. **Start the development server:**
    ```bash
    npm run dev
+   or
+   .\start.ps1
    ```
 
 4. **Open in browser:**

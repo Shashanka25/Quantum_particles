@@ -32,12 +32,14 @@ const THEMES = {
 
 // UI Elements mapping
 const ui = {
-    themeBtns: document.querySelectorAll('.theme-btn'),
+    themeBtns: document.querySelectorAll('.theme-btn[data-theme]'),
     modeSelect: document.getElementById('mode-selector'),
     shapeSelect: document.getElementById('shape-selector'),
     shapeOptionsDiv: document.getElementById('shape-options'),
     stateText: document.getElementById('state-text'),
     loader: document.getElementById('loader'),
+    trackingDot: document.getElementById('tracking-dot'),
+    trackingText: document.getElementById('tracking-text'),
     btnSnapshot: document.getElementById('btn-snapshot'),
     btnCinematic: document.getElementById('btn-cinematic'),
     uiOverlay: document.getElementById('ui-overlay')
@@ -202,16 +204,17 @@ updateTargetShape('heart');
  * MEDIAPIPE HAND TRACKING & LOGIC
  */
 const videoElement = document.getElementById('video-input');
-const hands = new Hands({
-    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-});
 
-hands.setOptions({
-    maxNumHands: 2,
-    modelComplexity: 1,
-    minDetectionConfidence: 0.6,
-    minTrackingConfidence: 0.6
-});
+function hideLoader() {
+    if (ui.loader.style.opacity === '0') return;
+    ui.loader.style.opacity = '0';
+    setTimeout(() => ui.loader.style.display = 'none', 800);
+}
+
+function setTracking(active, text) {
+    ui.trackingDot.classList.toggle('status-dot--off', !active);
+    ui.trackingText.textContent = text;
+}
 
 /**
  * Helper to calculate distance between two landmarks
@@ -220,12 +223,9 @@ function getDistance(lm1, lm2) {
     return Math.sqrt(Math.pow(lm1.x - lm2.x, 2) + Math.pow(lm1.y - lm2.y, 2) + Math.pow(lm1.z - lm2.z, 2));
 }
 
-hands.onResults((results) => {
-    // Hide loader
-    if (ui.loader.style.opacity !== '0') {
-        ui.loader.style.opacity = '0';
-        setTimeout(() => ui.loader.style.display = 'none', 800);
-    }
+function onHandResults(results) {
+    hideLoader();
+    setTracking(true, 'Tracking Active');
 
     if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
         STATE.mouseFallback = false;
@@ -266,18 +266,65 @@ hands.onResults((results) => {
             STATE.hands = [];
         }
     }
-});
+}
 
-const cameraFeed = new Camera(videoElement, {
-    onFrame: async () => await hands.send({ image: videoElement }),
-    width: 640, height: 480
-});
-cameraFeed.start();
+/**
+ * Start the webcam and the hand model. Both are optional: with no camera,
+ * no permission or no network, the mouse or a finger drives the particles.
+ */
+async function startHandTracking() {
+    const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: 640, height: 480, facingMode: 'user' }
+    });
+    videoElement.srcObject = stream;
+
+    try {
+        await videoElement.play();
+
+        const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        hands.setOptions({
+            maxNumHands: 2,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.6,
+            minTrackingConfidence: 0.6
+        });
+        hands.onResults(onHandResults);
+
+        // The first frame also downloads the model, so a failure shows up here.
+        await hands.send({ image: videoElement });
+
+        const nextFrame = async () => {
+            try {
+                if (videoElement.readyState >= 2) await hands.send({ image: videoElement });
+                requestAnimationFrame(nextFrame);
+            } catch (err) {
+                useMouseOnly(err);
+            }
+        };
+        requestAnimationFrame(nextFrame);
+    } catch (err) {
+        stream.getTracks().forEach(track => track.stop());
+        throw err;
+    }
+}
+
+function useMouseOnly(err) {
+    console.warn('Hand tracking is off:', err?.message || err);
+    hideLoader();
+    setTracking(false, 'Mouse Control');
+    STATE.hands = [];
+    STATE.mouseFallback = false;
+}
+
+startHandTracking().catch(useMouseOnly);
 
 /**
  * MOUSE FALLBACK LOGIC
  */
-window.addEventListener('mousemove', (e) => {
+// Pointer events cover the mouse, a pen and a finger.
+window.addEventListener('pointermove', (e) => {
     if (STATE.hands.length === 0 || STATE.mouseFallback) {
         STATE.mouseFallback = true;
         if (STATE.hands.length === 0) {
@@ -292,18 +339,18 @@ window.addEventListener('mousemove', (e) => {
     }
 });
 
-window.addEventListener('mousedown', () => {
+window.addEventListener('pointerdown', () => {
     if (STATE.mouseFallback && STATE.hands.length > 0) {
         STATE.hands[0].isFist = true;
         STATE.fistExplosionTriggered = true;
     }
 });
 
-window.addEventListener('mouseup', () => {
+['pointerup', 'pointercancel'].forEach(type => window.addEventListener(type, () => {
     if (STATE.mouseFallback && STATE.hands.length > 0) {
         STATE.hands[0].isFist = false;
     }
-});
+}));
 
 /**
  * UTILITY BUTTONS LOGIC
@@ -319,11 +366,14 @@ ui.btnCinematic.addEventListener('click', () => {
     ui.uiOverlay.classList.add('cinematic-hidden');
 });
 
+const showUI = () => ui.uiOverlay.classList.remove('cinematic-hidden');
+
 window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || e.key.toLowerCase() === 'h') {
-        ui.uiOverlay.classList.remove('cinematic-hidden');
-    }
+    if (e.key === 'Escape' || e.key.toLowerCase() === 'h') showUI();
 });
+
+// Phones have no Escape key, so a double tap brings the panel back too.
+window.addEventListener('dblclick', showUI);
 
 /**
  * UI EVENT LISTENERS

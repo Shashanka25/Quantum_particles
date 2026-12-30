@@ -68,6 +68,8 @@ body {
 
 #ui-overlay.cinematic-hidden {
     opacity: 0;
+    visibility: hidden;   /* so hidden buttons cannot be clicked */
+    transition: opacity 0.5s ease, visibility 0s 0.5s;
 }
 
 /* Header */
@@ -117,6 +119,12 @@ body {
     background-color: var(--accent-color);
     box-shadow: 0 0 10px var(--accent-color);
     animation: pulse 2s infinite;
+}
+
+.status-dot--off {
+    background-color: var(--text-secondary);
+    box-shadow: none;
+    animation: none;
 }
 
 @keyframes pulse {
@@ -285,4 +293,5 @@ select option {
     position: absolute;
     inset: 0;
     z-index: 0;
+    touch-action: none;   /* a finger moves the particles, not the page */
 }

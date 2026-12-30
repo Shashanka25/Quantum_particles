@@ -30,32 +30,31 @@ An interactive, hand-controlled 3D particle system built with Three.js and Media
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Shashanka25/Quamtum_particles.git
-   cd Quamtum_particles
+   git clone https://github.com/Shashanka25/Quantum_particles.git
+   cd Quantum_particles
    ```
 
 2. **Install dependencies:**
-   Make sure you have [Node.js](https://nodejs.org/) installed, then run:
+   Make sure you have [Node.js](https://nodejs.org/) 20.19 or newer installed, then run:
    ```bash
    npm install
    ```
 
 3. **Start the development server:**
    ```bash
-   npm run dev
-   or
-   .\start.ps1
+   npm run dev        # or .\start.ps1 on Windows
    ```
 
 4. **Open in browser:**
    Navigate to the URL provided by Vite (usually `http://localhost:5173`).
-   *Note: You must grant the browser permission to access your webcam for the hand-tracking features to work.*
+   *Note: Hand tracking needs permission to use your webcam. Without it, the mouse or a finger on a touch screen takes over.*
 
 ## 🎮 Controls
 
 - **Webcam:** Show your hand to the camera to take control.
 - **Mouse:** If no hand is detected, you can use your mouse cursor to interact with the particles. Click to trigger the scatter effect.
 - **UI Panel:** Use the sidebar to switch themes, modes, shapes, and access utilities.
+- **Hide UI:** Press `H` or `Esc`, or double-click, to bring the panel back.
 
 ## 📜 License
 
